@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD News Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#000;--bg1:#0a0a0a;--bg2:#111;--bg3:#161616;--bg4:#1c1c1c;
+--card:#141414;--card-h:#1a1a1a;
+--accent:#ff3b3b;--accent2:#ff6b6b;
+--text:#ffffff;--text2:#a0a0a0;--text3:#505050;--text4:#303030;
+--border:#222;--border2:#2a2a2a;
+--radius:16px;--radius-sm:10px;--radius-xs:6px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LOADING BAR ── */
+.loading-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:9999;transition:width .4s ease;box-shadow:0 0 12px rgba(255,59,59,.6)}
+
+/* ── HEADER ── */
+header{
+background:rgba(0,0,0,.9);
+backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+border-bottom:1px solid var(--border);
+position:sticky;top:0;z-index:200;
+}
+.header-inner{
+max-width:960px;margin:0 auto;padding:0 20px;
+height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{
+width:30px;height:30px;background:var(--accent);border-radius:8px;
+display:flex;align-items:center;justify-content:center;
+font-size:13px;font-weight:800;color:#fff;letter-spacing:-1px;flex-shrink:0;
+}
+.logo-text{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--text3);font-weight:400;margin-top:-1px}
+.header-right{display:flex;align-items:center;gap:8px}
+.live-badge{
+display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);font-weight:500;
+padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);white-space:nowrap;
+}
+.live-dot{width:6px;height:6px;background:#22c55e;border-radius:50%;flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.icon-btn{
+display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--border);
+color:var(--text2);padding:5px 12px;border-radius:20px;cursor:pointer;
+font-size:11px;font-weight:500;font-family:inherit;transition:all .2s;white-space:nowrap;
+}
+.icon-btn:hover{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+.icon-btn.active-filter{border-color:var(--accent);color:var(--accent);background:rgba(255,59,59,.06)}
+.channel-badge{
+background:var(--accent);color:#fff;border-radius:10px;
+padding:1px 6px;font-size:9px;font-weight:700;min-width:16px;text-align:center;
+}
+
+/* ══════════════════════════════════════
+   SCROLLABLE STRIP — shared wrapper
+══════════════════════════════════════ */
+.strip{
+background:var(--bg);border-bottom:1px solid var(--border);
+position:relative;
+}
+/* sticky positioning for nav strip */
+.strip.sticky-nav{position:sticky;top:56px;z-index:199;background:var(--bg);}
+
+.strip-inner{
+max-width:960px;margin:0 auto;
+display:flex;align-items:center;
+position:relative;
+}
+
+/* the actual scrollable row */
+.scroll-row{
+display:flex;align-items:center;gap:4px;
+overflow-x:auto;scrollbar-width:none;
+flex:1;padding:8px 0;
+scroll-behavior:smooth;
+}
+.scroll-row::-webkit-scrollbar{display:none}
+
+/* fade edges */
+.strip-inner::before,.strip-inner::after{
+content:'';position:absolute;top:0;bottom:0;width:40px;
+pointer-events:none;z-index:2;
+}
+.strip-inner::before{
+left:36px;
+background:linear-gradient(to right,var(--bg) 0%,transparent 100%);
+}
+.strip-inner::after{
+right:36px;
+background:linear-gradient(to left,var(--bg) 0%,transparent 100%);
+}
+
+/* scroll arrow buttons */
+.sarrow{
+flex-shrink:0;
+width:32px;height:32px;
+display:flex;align-items:center;justify-content:center;
+background:var(--bg2);
+border:1px solid var(--border);
+border-radius:50%;
+cursor:pointer;color:var(--text3);
+font-size:15px;line-height:1;
+transition:all .2s;
+z-index:3;
+margin:4px;
+user-select:none;
+}
+.sarrow:hover{background:var(--bg3);color:var(--text2);border-color:var(--border2)}
+.sarrow:active{transform:scale(.92)}
+
+/* hide arrows on very wide screens where content fits */
+@media(min-width:960px){
+  .strip.hide-arrows-wide .sarrow{display:none}
+  .strip.hide-arrows-wide .strip-inner::before,
+  .strip.hide-arrows-wide .strip-inner::after{display:none}
+}
+
+/* ── NAV TABS ── */
+.nav-row{gap:2px;padding:6px 4px}
+.nav-btn{
+background:transparent;border:none;color:var(--text3);
+padding:6px 14px;border-radius:8px;cursor:pointer;
+font-size:13px;font-weight:500;font-family:'Inter',sans-serif;
+white-space:nowrap;transition:all .2s;flex-shrink:0;position:relative;
+}
+.nav-btn:hover{color:var(--text2);background:var(--bg2)}
+.nav-btn.active{color:var(--text);background:var(--bg3)}
+.nav-btn.active::after{
+content:'';position:absolute;bottom:-1px;left:14px;right:14px;
+height:2px;background:var(--accent);border-radius:1px;
+}
+
+/* ── FILTER LABEL ── */
+.filter-label{
+font-size:9px;color:var(--text3);font-weight:700;
+text-transform:uppercase;letter-spacing:1px;
+white-space:nowrap;flex-shrink:0;
+padding:0 6px 0 8px;
+}
+
+/* ── SOURCE PILLS ── */
+.src-row{gap:5px;padding:7px 4px}
+.pill{
+background:transparent;border:1px solid var(--border);color:var(--text3);
+padding:4px 12px;border-radius:20px;cursor:pointer;
+font-size:11px;font-weight:500;font-family:'Inter',sans-serif;
+white-space:nowrap;flex-shrink:0;transition:all .2s;
+}
+.pill:hover{border-color:var(--border2);color:var(--text2);background:var(--bg2)}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+/* ── TOPIC PILLS ── */
+.topic-row{gap:5px;padding:7px 4px}
+.topic-pill{
+background:transparent;border:1px solid var(--border);color:var(--text3);
+padding:4px 12px;border-radius:20px;cursor:pointer;
+font-size:11px;font-weight:500;
+font-family:'Noto Sans Bengali','Inter',sans-serif;
+white-space:nowrap;flex-shrink:0;transition:all .2s;
+}
+.topic-pill:hover{border-color:var(--border2);color:var(--text2);background:var(--bg2)}
+.topic-pill.active{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
+
+/* ── SETUP ── */
+.setup-wrap{max-width:960px;margin:16px auto;padding:0 16px}
+.setup-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px}
+.setup-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.setup-card p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px}
+.setup-card code{background:var(--bg3);color:var(--accent2);padding:2px 7px;border-radius:5px;font-size:11px}
+.setup-input{
+width:100%;padding:10px 14px;background:var(--bg3);border:1px solid var(--border2);
+border-radius:var(--radius-sm);color:var(--text);font-size:13px;font-family:monospace;
+margin:10px 0;outline:none;transition:border-color .2s;
+}
+.setup-input:focus{border-color:var(--accent)}
+.setup-input::placeholder{color:var(--text3)}
+.setup-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-primary{
+background:var(--text);color:var(--bg);border:none;padding:9px 20px;
+border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;
+}
+.btn-primary:hover{background:#ddd}
+.btn-ghost{
+background:transparent;color:var(--text2);border:1px solid var(--border2);
+padding:9px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--text3);color:var(--text)}
+
+/* ── STATUS ── */
+.status-row{
+max-width:960px;margin:0 auto;padding:10px 20px;
+display:flex;justify-content:space-between;align-items:center;
+}
+.status-text{font-size:11px;color:var(--text3)}
+
+/* ── MAIN ── */
+.main{max-width:960px;margin:0 auto;padding:0 16px 60px}
+
+/* ── SECTION HEAD ── */
+.section-head{display:flex;align-items:center;gap:10px;padding:20px 0 10px}
+.section-head-line{flex:1;height:1px;background:var(--border)}
+.section-head-text{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+
+/* ── CARDS ── */
+.card{
+background:var(--card);border-radius:var(--radius);margin-bottom:20px;
+transition:background .15s;overflow:hidden;border:1px solid transparent;
+}
+.card:hover{background:var(--card-h);border-color:var(--border)}
+.card-link{display:block;padding:16px 18px; }
+.card.featured{background:var(--bg2);border-color:var(--border2)}
+
+.card-meta{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.source-chip{
+display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;
+font-size:10px;font-weight:600;background:var(--bg3);color:var(--text2);
+border:1px solid var(--border);flex-shrink:0;
+}
+.source-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.topic-chip{
+display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;
+font-size:9px;font-weight:600;background:rgba(255,255,255,.04);
+color:var(--text3);border:1px solid var(--border);
+}
+.card-time{font-size:10px;color:var(--text3);margin-left:auto;flex-shrink:0}
+
+.card-title{font-size:14px;font-weight:600;line-height:1.6;color:var(--text);letter-spacing:-.1px}
+.card-title.bn{font-family:'Noto Sans Bengali','Inter',sans-serif;line-height:1.8}
+.card.featured .card-title{font-size:16px;font-weight:700}
+
+.card-desc{
+font-size:12px;color:var(--text2);line-height:1.6;margin-top:6px;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-desc.bn{font-family:'Noto Sans Bengali',sans-serif;line-height:1.8}
+
+.card-footer{display:flex;align-items:center;justify-content:flex-end;margin-top:10px}
+.card-arrow{font-size:11px;color:var(--text3);transition:all .2s;display:flex;align-items:center;gap:4px;font-weight:500}
+.card:hover .card-arrow{color:var(--text2);transform:translateX(2px)}
+
+/* ── SKELETON ── */
+.skel{background:var(--card);border-radius:var(--radius);height:96px;margin-bottom:2px;animation:skel 1.6s ease infinite}
+@keyframes skel{0%,100%{opacity:.3}50%{opacity:.6}}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:.4}
+.empty-title{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.empty-sub{font-size:12px;color:var(--text3)}
+
+/* ── LOAD MORE ── */
+.load-more-wrap{text-align:center;padding:24px 0}
+.load-more-btn{
+background:var(--bg2);color:var(--text2);border:1px solid var(--border2);
+padding:10px 28px;border-radius:20px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s;
+}
+.load-more-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+
+/* ── PROGRESS ── */
+.progress-wrap{max-width:960px;margin:0 auto;padding:6px 20px}
+.progress-text{font-size:11px;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:6px 12px;font-family:monospace}
+
+/* ── ERRORS ── */
+.error-wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.error-card{
+background:rgba(255,59,59,.05);border:1px solid rgba(255,59,59,.12);
+border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:6px;
+display:flex;justify-content:space-between;align-items:center;
+font-size:12px;color:#ff8a8a;
+}
+.error-close{background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:14px;padding:2px}
+
+/* ── SHUFFLE ── */
+.shuffle-wrap{max-width:960px;margin:0 auto;padding:8px 16px 0;display:flex;justify-content:center}
+.shuffle-btn{
+background:var(--bg2);color:var(--text2);border:1px solid var(--border2);
+padding:8px 20px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:500;
+font-family:inherit;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.shuffle-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--text3)}
+
+/* ── SCROLL TOP ── */
+.scroll-top{
+position:fixed;bottom:24px;right:24px;width:40px;height:40px;
+background:var(--bg3);color:var(--text2);border:1px solid var(--border2);
+border-radius:50%;font-size:16px;cursor:pointer;opacity:0;
+transform:translateY(12px);transition:all .3s;z-index:300;
+display:flex;align-items:center;justify-content:center;
+}
+.scroll-top.show{opacity:1;transform:translateY(0)}
+.scroll-top:hover{background:var(--bg4);color:var(--text);border-color:var(--text3)}
+
+/* ── CHANNEL MODAL ── */
+.overlay{
+position:fixed;inset:0;background:rgba(0,0,0,.82);
+backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+z-index:500;display:flex;align-items:flex-end;justify-content:center;
+opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{
+background:var(--bg1);border:1px solid var(--border2);
+border-radius:20px 20px 0 0;width:100%;max-width:960px;
+max-height:88vh;display:flex;flex-direction:column;
+transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:36px;height:3px;background:var(--border2);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.modal-head{
+display:flex;align-items:center;justify-content:space-between;
+padding:16px 20px 14px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.modal-title{font-size:15px;font-weight:700}
+.modal-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.modal-x{
+background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;
+display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;
+}
+.modal-x:hover{background:var(--bg4);color:var(--text)}
+.modal-actions{
+display:flex;gap:6px;padding:12px 20px;border-bottom:1px solid var(--border);
+flex-shrink:0;overflow-x:auto;scrollbar-width:none;
+}
+.modal-actions::-webkit-scrollbar{display:none}
+.modal-action{
+background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+padding:6px 14px;border-radius:20px;cursor:pointer;font-size:11px;font-weight:500;
+font-family:inherit;transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.modal-action:hover{border-color:var(--border2);color:var(--text);background:var(--bg4)}
+.modal-action.primary{background:var(--text);border-color:var(--text);color:var(--bg)}
+.modal-action.primary:hover{background:#ddd}
+.modal-search-wrap{padding:10px 20px;border-bottom:1px solid var(--border);flex-shrink:0}
+.modal-search{
+width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+padding:8px 14px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;
+}
+.modal-search:focus{border-color:var(--border2)}
+.modal-search::placeholder{color:var(--text3)}
+.modal-body{overflow-y:auto;flex:1;padding:12px 20px 0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.ch-group-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px}
+.ch-group-label:first-child{margin-top:4px}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ch-item{
+display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);
+border-radius:var(--radius-sm);padding:9px 11px;cursor:pointer;transition:all .15s;user-select:none;
+}
+.ch-item:hover{background:var(--bg3)}
+.ch-item.on{border-color:var(--border2);background:var(--bg3)}
+.ch-item:not(.on){opacity:.35}
+.ch-item:not(.on):hover{opacity:.6}
+.ch-icon{font-size:16px;flex-shrink:0}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:11px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-name-bn{font-size:9px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Noto Sans Bengali',sans-serif}
+.ch-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.ch-item.on .ch-check{background:var(--text);border-color:var(--text)}
+.ch-item.on .ch-check::after{content:'✓';font-size:9px;color:var(--bg);font-weight:700}
+.modal-foot{
+display:flex;align-items:center;justify-content:space-between;
+padding:14px 20px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg1);
+}
+.modal-foot-info{font-size:12px;color:var(--text2)}
+.modal-foot-info strong{color:var(--text);font-weight:600}
+.apply-btn{
+background:var(--accent);color:#fff;border:none;padding:10px 24px;
+border-radius:20px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;
+}
+.apply-btn:hover{background:var(--accent2)}
+
+.hidden{display:none!important}
+
+footer{border-top:1px solid var(--border);text-align:center;padding:24px 20px;font-size:11px;color:var(--text3);line-height:1.8}
+
+@media(max-width:600px){
+.header-inner{padding:0 14px;gap:8px}
+.logo-text{font-size:14px}
+.live-badge .live-text{display:none}
+.icon-btn .btn-text{display:none}
+.card-link{padding:13px 14px}
+.card-title,.card-title.bn{font-size:13px}
+.ch-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.main{padding:0 10px 40px}
+.status-row{padding:8px 14px}
+.sarrow{width:28px;height:28px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="loading-bar" id="loadingBar" style="width:0%"></div>
+
+<!-- ══ HEADER ══ -->
+<header>
+<div class="header-inner">
+  <div class="logo">
+    <div class="logo-mark">BD</div>
+    <div>
+      <div class="logo-text">News Hub</div>
+      <div class="logo-sub">All news · এক জায়গায়</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" id="filterChannelsBtn" onclick="openModal()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 2.5h10M3 6h6M5 9.5h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="btn-text">Channels</span>
+      <span class="channel-badge" id="channelBadge">All</span>
+    </button>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      <span class="live-text" id="statsText">—</span>
+    </div>
+  </div>
+</div>
+</header>
+
+<!-- ══ NAV TABS — with scroll arrows ══ -->
+<div class="strip sticky-nav hide-arrows-wide">
+  <div class="strip-inner">
+    <button class="sarrow" id="navL" onclick="scrollRow('navRow',-180)">‹</button>
+    <div class="scroll-row nav-row" id="navRow">
+      <button class="nav-btn active" data-cat="all">All</button>
+      <button class="nav-btn" data-cat="random">Discover</button>
+      <button class="nav-btn" data-cat="bangladesh">Bangladesh</button>
+      <button class="nav-btn" data-cat="international">World</button>
+      <button class="nav-btn" data-cat="tech">Tech</button>
+      <button class="nav-btn" data-cat="sports">Sports</button>
+    </div>
+    <button class="sarrow" id="navR" onclick="scrollRow('navRow',180)">›</button>
+  </div>
+</div>
+
+<!-- ══ SOURCE FILTER — with scroll arrows ══ -->
+<div class="strip">
+  <div class="strip-inner">
+    <button class="sarrow" onclick="scrollRow('srcRow',-180)">‹</button>
+    <div class="scroll-row src-row" id="srcRow">
+      <span class="filter-label">Source</span>
+      <button class="pill active" data-src="all">All</button>
+    </div>
+    <button class="sarrow" onclick="scrollRow('srcRow',180)">›</button>
+  </div>
+</div>
+
+<!-- ══ TOPIC FILTER — with scroll arrows ══ -->
+<div class="strip">
+  <div class="strip-inner">
+    <button class="sarrow" onclick="scrollRow('topicRow',-180)">‹</button>
+    <div class="scroll-row topic-row" id="topicRow">
+      <span class="filter-label">Topic</span>
+      <button class="topic-pill active" data-topic="all">All</button>
+      <button class="topic-pill" data-topic="politics">🏛️ Politics</button>
+      <button class="topic-pill" data-topic="war">⚔️ War</button>
+      <button class="topic-pill" data-topic="crime">🔍 Crime</button>
+      <button class="topic-pill" data-topic="business">💹 Business</button>
+      <button class="topic-pill" data-topic="sports">⚽ Sports</button>
+      <button class="topic-pill" data-topic="tech">💻 Tech</button>
+      <button class="topic-pill" data-topic="entertainment">🎬 Entertainment</button>
+      <button class="topic-pill" data-topic="international">🌍 International</button>
+      <button class="topic-pill" data-topic="health">🏥 Health</button>
+      <button class="topic-pill" data-topic="education">📚 Education</button>
+      <button class="topic-pill" data-topic="weather">🌦️ Weather</button>
+      <button class="topic-pill" data-topic="religion">🕌 Religion</button>
+    </div>
+    <button class="sarrow" onclick="scrollRow('topicRow',180)">›</button>
+  </div>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div class="setup-wrap" id="setupBanner">
+<div class="setup-card">
+  <h3>One-time setup</h3>
+  <p>Paste your Cloudflare Worker proxy URL to start fetching news.<br>
+  Looks like: <code>https://news-proxy.YOUR_NAME.workers.dev</code></p>
+  <input class="setup-input" id="proxyInput" type="text" placeholder="https://your-worker.workers.dev" autocomplete="off" spellcheck="false">
+  <div class="setup-btns">
+    <button class="btn-primary" onclick="saveProxy()">Save & Load News</button>
+    <button class="btn-ghost" onclick="usePublicProxies()">Try without proxy</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ STATUS ══ -->
+<div class="status-row">
+  <span class="status-text" id="filterInfo">Waiting…</span>
+  <span class="status-text" id="lastUpdate"></span>
+</div>
+
+<!-- ══ SHUFFLE ══ -->
+<div class="shuffle-wrap hidden" id="shuffleWrap">
+<button class="shuffle-btn" onclick="reshuffleRandom()">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+  Shuffle again
+</button>
+</div>
+
+<!-- ══ PROGRESS ══ -->
+<div class="progress-wrap hidden" id="progressWrap">
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<!-- ══ ERRORS ══ -->
+<div class="error-wrap" id="errorWrap"></div>
+
+<!-- ══ FEED ══ -->
+<main class="main">
+  <div id="feed">
+    <div style="padding:16px 0">
+      <div class="skel"></div><div class="skel"></div>
+      <div class="skel"></div><div class="skel"></div>
+      <div class="skel"></div>
+    </div>
+  </div>
+  <div class="load-more-wrap hidden" id="loadMore">
+    <button class="load-more-btn" id="loadMoreBtn">Load more</button>
+  </div>
+</main>
+
+<footer>BD News Hub · Headlines from public RSS feeds · All content belongs to respective sources</footer>
+
+<button class="scroll-top" id="scrollTop">↑</button>
+
+<!-- ══ CHANNEL MODAL ══ -->
+<div class="overlay" id="overlay" onclick="handleOverlay(event)">
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-head">
+    <div>
+      <div class="modal-title">Channels</div>
+      <div class="modal-sub">Choose your news sources</div>
+    </div>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-actions">
+    <button class="modal-action primary" onclick="chSelectAll()">Select all</button>
+    <button class="modal-action" onclick="chNone()">Deselect all</button>
+    <button class="modal-action" onclick="chByCategory('bangladesh')">Bangladesh</button>
+    <button class="modal-action" onclick="chByCategory('international')">International</button>
+    <button class="modal-action" onclick="chByLang('bn')">বাংলা only</button>
+    <button class="modal-action" onclick="chByLang('en')">English only</button>
+  </div>
+  <div class="modal-search-wrap">
+    <input class="modal-search" id="chSearch" type="text" placeholder="Search channels…" oninput="renderChModal(this.value)">
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+  <div class="modal-foot">
+    <div class="modal-foot-info" id="modalFootInfo"></div>
+    <button class="apply-btn" onclick="applyChannels()">Apply</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  SCROLL ROWS — arrow helper
+// ══════════════════════════════════════
+function scrollRow(id, by) {
+  const el = document.getElementById(id);
+  if (el) el.scrollBy({ left: by, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════
+const PUBLIC_PROXIES = [
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+];
+let PROXY_MODE = 'none', CUSTOM_PROXY = '';
+
+// ══════════════════════════════════════
+//  SOURCES
+// ══════════════════════════════════════
+const SOURCES = [
+  {name:'Prothom Alo',name_bn:'প্রথম আলো',url:'https://www.prothomalo.com/feed',cat:'bangladesh',lang:'bn',color:'#ED1C24',icon:'🟢'},
+  {name:'The Daily Star',name_bn:'ডেইলি স্টার',url:'https://www.thedailystar.net/frontpage/rss.xml',cat:'bangladesh',lang:'en',color:'#0066B3',icon:'🔵'},
+  {name:'Kaler Kantho',name_bn:'কালের কণ্ঠ',url:'https://news.google.com/rss/search?q=site:kalerkantho.com+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#B71C1C',icon:'🔴',g:true},
+  {name:'Kaler Kantho',name_bn:'কালের কণ্ঠ',url:'https://news.google.com/rss/search?q=site:kalerkantho.com+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#B71C1C',icon:'🔴',g:true},
+  {name:'Samakal',name_bn:'সমকাল',url:'https://news.google.com/rss/search?q=site:samakal.com+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#00695C',icon:'📗',g:true},
+  {name:'Samakal',name_bn:'সমকাল',url:'https://news.google.com/rss/search?q=site:samakal.com+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#00695C',icon:'📗',g:true},
+  {name:'Jamuna TV',name_bn:'যমুনা টিভি',url:'https://news.google.com/rss/search?q=site:jamuna.tv+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#D32F2F',icon:'📺',g:true},
+  {name:'Jamuna TV',name_bn:'যমুনা টিভি',url:'https://news.google.com/rss/search?q=site:jamuna.tv+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#D32F2F',icon:'📺',g:true},
+  {name:'Somoy TV',name_bn:'সময় টিভি',url:'https://news.google.com/rss/search?q=site:somoynews.tv+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#F57C00',icon:'📺',g:true},
+  {name:'Somoy TV',name_bn:'সময় টিভি',url:'https://news.google.com/rss/search?q=site:somoynews.tv+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#F57C00',icon:'📺',g:true},
+  {name:'bdnews24',name_bn:'বিডিনিউজ',url:'https://news.google.com/rss/search?q=site:bdnews24.com+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#FF6600',icon:'🟠',g:true},
+  {name:'bdnews24',name_bn:'বিডিনিউজ',url:'https://news.google.com/rss/search?q=site:bdnews24.com+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#FF6600',icon:'🟠',g:true},
+  {name:'Bangla Tribune',name_bn:'বাংলা ট্রিবিউন',url:'https://news.google.com/rss/search?q=site:banglatribune.com+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#1B5E20',icon:'🟩',g:true},
+  {name:'Bangla Tribune',name_bn:'বাংলা ট্রিবিউন',url:'https://news.google.com/rss/search?q=site:banglatribune.com+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#1B5E20',icon:'🟩',g:true},
+  {name:'Ittefaq',name_bn:'ইত্তেফাক',url:'https://news.google.com/rss/search?q=site:ittefaq.com.bd+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#E65100',icon:'📙',g:true},
+  {name:'Ittefaq',name_bn:'ইত্তেফাক',url:'https://news.google.com/rss/search?q=site:ittefaq.com.bd+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#E65100',icon:'📙',g:true},
+  {name:'Jugantor',name_bn:'যুগান্তর',url:'https://news.google.com/rss/search?q=site:jugantor.com+when:1d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#6A1B9A',icon:'🟣',g:true},
+  {name:'Jugantor',name_bn:'যুগান্তর',url:'https://news.google.com/rss/search?q=site:jugantor.com+when:3d&hl=bn&gl=BD',cat:'bangladesh',lang:'bn',color:'#6A1B9A',icon:'🟣',g:true},
+  {name:'Reuters',name_bn:'রয়টার্স',url:'https://news.google.com/rss/search?q=source:Reuters+when:1d&hl=en&gl=US',cat:'international',lang:'en',color:'#FF8000',icon:'🌍',g:true},
+  {name:'Reuters',name_bn:'রয়টার্স',url:'https://news.google.com/rss/search?q=source:Reuters+when:3d&hl=en&gl=US',cat:'international',lang:'en',color:'#FF8000',icon:'🌍',g:true},
+  {name:'BBC News',name_bn:'বিবিসি',url:'https://feeds.bbci.co.uk/news/rss.xml',cat:'international',lang:'en',color:'#BB1919',icon:'🇬🇧'},
+  {name:'CNN',name_bn:'সিএনএন',url:'http://rss.cnn.com/rss/edition.rss',cat:'international',lang:'en',color:'#CC0000',icon:'🇺🇸'},
+  {name:'Al Jazeera',name_bn:'আল জাজিরা',url:'https://www.aljazeera.com/xml/rss/all.xml',cat:'international',lang:'en',color:'#D2A02E',icon:'🌐'},
+  {name:'New York Times',name_bn:'এনওয়াইটি',url:'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',cat:'international',lang:'en',color:'#555',icon:'📰'},
+  {name:'TechCrunch',name_bn:'টেকক্রাঞ্চ',url:'https://techcrunch.com/feed/',cat:'tech',lang:'en',color:'#0A9E01',icon:'💻'},
+  {name:'ESPN',name_bn:'ইএসপিএন',url:'https://www.espn.com/espn/rss/news',cat:'sports',lang:'en',color:'#D00',icon:'⚽'},
+{ name:'Samakal', name_bn:'সমকাল',
+  url:'https://samakal.com/feed',
+  cat:'bangladesh', lang:'bn', color:'#00695C', icon:'📗' },
+{ name:'Kaler Kantho', name_bn:'কালের কণ্ঠ',
+  url:'https://www.kalerkantho.com/rss.xml',
+  cat:'bangladesh', lang:'bn', color:'#B71C1C', icon:'🔴' },
+
+];
+
+const CHANNELS = [];
+const _seen = new Set();
+for (const s of SOURCES) {
+  if (!_seen.has(s.name)) { _seen.add(s.name); CHANNELS.push({name:s.name,name_bn:s.name_bn,cat:s.cat,lang:s.lang,color:s.color,icon:s.icon}); }
+}
+
+let enabledChannels = new Set(CHANNELS.map(c => c.name));
+let tempEnabled = new Set();
+
+// ══════════════════════════════════════
+//  JUNK + CLEAN
+// ══════════════════════════════════════
+const JUNK = [/^archive/i,/^all categories/i,/^contact/i,/^live$/i,/^search\s*[-|]/i,/^about\s/i,/^privacy/i,/^terms/i,/^sitemap/i,/^home\s*[-|]/i,/^সারাদেশ$/,/^জাতীয়$/,/^আন্তর্জাতিক$/,/^বিনোদন$/,/^বিচিত্র$/,/^স্বাস্থ্য$/,/^ক্যাম্পাস$/,/^ভিডিও$/,/^সর্বশেষ$/,/^খেলা$/,/^অর্থনীতি$/,/^রাজনীতি$/,/^মতামত$/,/^ফিচার$/,/^লাইফস্টাইল$/,/^প্রযুক্তি$/,/^চাকরি$/,/archive\s*[-|]\s*/i,/most popular television/i,/^category\s*[-:|]/i,/^tag\s*[-:|]/i];
+const isJunk = t => !t || t.trim().length < 10 || JUNK.some(p => p.test(t.trim()));
+
+const SUFF = [/ - Jamuna Television$/i,/ \| Jamuna Television$/i,/ - Somoy Television$/i,/ - Somoy News$/i,/ - Somoy TV$/i,/ \| Somoy News$/i,/ \| Somoy TV$/i,/ - BBC News$/i,/ - BBC Sport$/i,/ - CNN$/i,/ - CNN\.com$/i,/ - Al Jazeera$/i,/ - Al Jazeera English$/i,/ - Reuters$/i,/ \| Reuters$/i,/ - The New York Times$/i,/ - NYT$/i,/ \| TechCrunch$/i,/ - TechCrunch$/i,/ - ESPN$/i,/ \| ESPN$/i,/ - The Daily Star$/i,/ \| The Daily Star$/i,/ \| Prothom Alo$/i,/ - প্রথম আলো$/,/ - কালের কণ্ঠ$/,/ - যুগান্তর$/,/ - সমকাল$/,/ - ইত্তেফাক$/,/ - বাংলা ট্রিবিউন$/,/ - বিডিনিউজ$/,/ \| bdnews24\.com$/i,/ - bdnews24$/i,/ - Bangla Tribune$/i,/ \| Bangla Tribune$/i,/ - The Ittefaq$/i,/ - Jugantor$/i,/ - Daily Jugantor$/i,/ - Dainik Ittefaq$/i];
+const cleanTitle = t => { let c = (t||'').trim(); for (const s of SUFF) c = c.replace(s,''); return c.trim(); };
+const cleanDesc = r => !r ? '' : r.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/\s+/g,' ').trim().substring(0,200);
+
+// ══════════════════════════════════════
+//  TOPICS
+// ══════════════════════════════════════
+const TOPICS = {
+  politics:{label:'Politics',icon:'🏛️',kw:['রাজনীতি','সরকার','প্রধানমন্ত্রী','রাষ্ট্রপতি','মন্ত্রী','সংসদ','নির্বাচন','ভোট','বিএনপি','আওয়ামী','জামায়াত','আন্দোলন','বিরোধী','সংবিধান','গণতন্ত্র','খালেদা','তারেক','হাসিনা','ইসি','পদত্যাগ','এমপি','politic','government','president','prime minister','parliament','election','vote','democrat','republican','congress','senate','trump','biden','legislation','governor','minister','cabinet','opposition','party','campaign','ballot','referendum','sanction','diplomacy','ambassador','policy','reform']},
+  war:{label:'War',icon:'⚔️',kw:['যুদ্ধ','হামলা','ক্ষেপণাস্ত্র','মিসাইল','বোমা','বিমান হামলা','সামরিক','সেনা','ড্রোন','গোলাবর্ষণ','নিহত','গাজা','ইসরায়েল','ফিলিস্তিন','ইউক্রেন','ইরান','পারমাণবিক','অস্ত্র','সন্ত্রাসবাদ','war','attack','missile','bomb','military','army','navy','airstrike','drone','nuclear','weapon','conflict','invasion','troops','soldier','casualt','destroy','strike','combat','ceasefire','hamas','hezbollah','pentagon','defense','artillery','warfare','battlefield','siege','offensive']},
+  crime:{label:'Crime',icon:'🔍',kw:['হত্যা','খুন','ধর্ষণ','চুরি','ডাকাতি','অপহরণ','গ্রেপ্তার','আটক','পুলিশ','র‍্যাব','মামলা','আদালত','বিচার','সাজা','জেল','মাদক','ইয়াবা','সন্ত্রাস','জঙ্গি','দুর্নীতি','ঘুষ','প্রতারণা','জালিয়াতি','সংঘর্ষ','গুলি','ছিনতাই','গুম','নিখোঁজ','murder','kill','crime','arrest','police','shoot','robbery','theft','fraud','drug','trafficking','prison','jail','court','verdict','guilty','suspect','investigation','assault','violence','kidnap','abduct','corruption','scam']},
+  business:{label:'Business',icon:'💹',kw:['অর্থনীতি','ব্যবসা','শেয়ার','বাজার','মূল্য','দাম','রপ্তানি','আমদানি','ব্যাংক','ডলার','টাকা','মুদ্রা','বিনিয়োগ','জিডিপি','মূল্যস্ফীতি','বাজেট','কর','রাজস্ব','পোশাক','গার্মেন্ট','রেমিট্যান্স','তেল','গ্যাস','বিদ্যুৎ','economy','business','market','stock','trade','bank','dollar','invest','gdp','inflation','revenue','tax','export','import','startup','profit','loss','finance','earnings','company','corporate','industry','oil','price','crypto','bitcoin','recession','growth','ipo']},
+  sports:{label:'Sports',icon:'⚽',kw:['খেলা','ক্রিকেট','ফুটবল','ম্যাচ','টুর্নামেন্ট','বিশ্বকাপ','ওভার','রান','উইকেট','গোল','অলিম্পিক','ফাইনাল','চ্যাম্পিয়ন','কোচ','অধিনায়ক','বিপিএল','আইপিএল','টেস্ট','ওয়ানডে','টি-টোয়েন্টি','সাকিব','তামিম','মুশফিক','মেসি','রোনালদো','sport','cricket','football','soccer','tennis','match','tournament','world cup','goal','score','team','player','coach','champion','final','league','nba','nfl','mlb','premier league','olympic','medal','winner','defeat','victory','innings','wicket','ipl','fifa','semifinal','playoff','transfer','f1','racing']},
+  tech:{label:'Tech',icon:'💻',kw:['প্রযুক্তি','ইন্টারনেট','মোবাইল','স্মার্টফোন','অ্যাপ','সফটওয়্যার','কম্পিউটার','ল্যাপটপ','ডিজিটাল','অনলাইন','সাইবার','হ্যাক','ডেটা','কৃত্রিম বুদ্ধিমত্তা','রোবট','সোশ্যাল মিডিয়া','tech','ai','artificial intelligence','software','hardware','app','google','apple','microsoft','amazon','meta','facebook','instagram','twitter','openai','chatgpt','startup','silicon valley','smartphone','iphone','android','samsung','tesla','spacex','robot','algorithm','cloud','cyber','hack','data','blockchain','chip','semiconductor','gadget','laptop','gaming','nvidia','machine learning','quantum']},
+  entertainment:{label:'Entertainment',icon:'🎬',kw:['বিনোদন','চলচ্চিত্র','সিনেমা','নাটক','গান','শিল্পী','অভিনেতা','অভিনেত্রী','পরিচালক','ঢালিউড','বলিউড','হলিউড','সঙ্গীত','কনসার্ট','মডেল','ফ্যাশন','সেলিব্রিটি','পুরস্কার','অস্কার','অ্যালবাম','movie','film','actor','actress','celebrity','hollywood','bollywood','netflix','disney','marvel','music','album','concert','grammy','oscar','emmy','entertainment','tv show','series','streaming','spotify','youtube','tiktok','viral','box office','premiere','trailer','drama','comedy']},
+  international:{label:'International',icon:'🌍',kw:['আন্তর্জাতিক','বিশ্ব','জাতিসংঘ','আমেরিকা','যুক্তরাষ্ট্র','চীন','রাশিয়া','ভারত','পাকিস্তান','মিয়ানমার','মধ্যপ্রাচ্য','ইউরোপ','আফ্রিকা','ব্রিকস','ন্যাটো','জি-৭','জি-২০','শরণার্থী','রোহিঙ্গা','অভিবাসী','united nations','nato','g7','g20','eu','european','china','russia','ukraine','taiwan','iran','israel','palestine','gaza','syria','global','international','foreign','geopolitic','summit','treaty','border','refugee','migration','humanitarian']},
+  health:{label:'Health',icon:'🏥',kw:['স্বাস্থ্য','হাসপাতাল','চিকিৎসা','ডাক্তার','রোগী','রোগ','ভাইরাস','করোনা','কোভিড','টিকা','ভ্যাকসিন','ওষুধ','অপারেশন','ক্যান্সার','ডায়াবেটিস','হৃদরোগ','মানসিক','পুষ্টি','ডেঙ্গু','মহামারি','health','hospital','doctor','patient','disease','virus','covid','vaccine','medicine','cancer','diabetes','mental health','surgery','treatment','who','pandemic','outbreak','infection','symptom','medical','clinic','pharmaceutical','therapy']},
+  education:{label:'Education',icon:'📚',kw:['শিক্ষা','বিশ্ববিদ্যালয়','স্কুল','কলেজ','মাদ্রাসা','পরীক্ষা','এইচএসসি','এসএসসি','জেএসসি','ভর্তি','শিক্ষার্থী','ছাত্র','শিক্ষক','গবেষণা','বৃত্তি','পাঠ্যপুস্তক','সেমিস্টার','অধ্যাপক','উপাচার্য','ঢাবি','বুয়েট','education','university','school','college','student','teacher','professor','exam','degree','research','scholarship','academic','campus','study','graduate','curriculum','tuition','admission','phd','lecture']},
+  weather:{label:'Weather',icon:'🌦️',kw:['আবহাওয়া','বৃষ্টি','ঝড়','বন্যা','খরা','তাপমাত্রা','শীতকাল','গ্রীষ্মকাল','ঘূর্ণিঝড়','সাইক্লোন','জলোচ্ছ্বাস','কুয়াশা','তাপপ্রবাহ','বজ্র','শিলাবৃষ্টি','ভূমিকম্প','সুনামি','নদীভাঙন','দুর্যোগ','জলবায়ু','weather','rain','storm','flood','drought','temperature','hurricane','cyclone','tornado','earthquake','tsunami','climate','forecast','snow','heatwave','wildfire','disaster','monsoon']},
+  religion:{label:'Religion',icon:'🕌',kw:['ধর্ম','ইসলাম','মসজিদ','নামাজ','রমজান','ঈদ','হজ','কুরবানি','ইফতার','পূজা','মন্দির','চার্চ','বৌদ্ধ','হিন্দু','খ্রিস্টান','ধর্মীয়','ফতোয়া','ইমাম','খুতবা','তারাবি','ওমরাহ','মক্কা','মদিনা','রোজা','religion','mosque','church','temple','prayer','ramadan','eid','hajj','christmas','easter','pope','imam','muslim','christian','hindu','buddhist','faith','spiritual','worship','holy']},
+};
+
+function detectTopic(title, desc) {
+  const txt = `${title} ${desc}`.toLowerCase();
+  let best = 'general', score = 0;
+  for (const [id, d] of Object.entries(TOPICS)) {
+    let s = 0;
+    for (const kw of d.kw) {
+      if (txt.includes(kw.toLowerCase())) { s++; if (title.toLowerCase().includes(kw.toLowerCase())) s += 2; }
+    }
+    if (s > score) { score = s; best = id; }
+  }
+  return score === 0 ? 'general' : best;
+}
+function topicLabel(id) {
+  if (id === 'general') return { label: 'General', icon: '📄' };
+  return { label: TOPICS[id]?.label || 'General', icon: TOPICS[id]?.icon || '📄' };
+}
+
+// ══════════════════════════════════════
+//  FETCH
+// ══════════════════════════════════════
+async function fetchWithProxy(url) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    if (PROXY_MODE === 'custom' && CUSTOM_PROXY) {
+      const r = await fetch(`${CUSTOM_PROXY}?url=${encodeURIComponent(url)}`, { signal: ctrl.signal });
+      clearTimeout(t); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const txt = await r.text(); if (!txt || txt.length < 50) throw new Error('Empty'); return txt;
+    }
+    if (PROXY_MODE === 'public') {
+      for (const mk of PUBLIC_PROXIES) {
+        try {
+          const c = new AbortController(); const tt = setTimeout(() => c.abort(), 10000);
+          const r = await fetch(mk(url), { signal: c.signal }); clearTimeout(tt);
+          if (!r.ok) continue; const txt = await r.text(); if (txt && txt.length > 50) return txt;
+        } catch(e) { continue; }
+      }
+      throw new Error('All proxies failed');
+    }
+    throw new Error('No proxy');
+  } catch(e) { clearTimeout(t); throw e; }
+}
+
+function parseRSS(xml, src) {
+  const arts = [];
+  try {
+    const dom = new DOMParser().parseFromString(xml, 'text/xml');
+    if (dom.querySelector('parsererror')) return arts;
+    dom.querySelectorAll('item').forEach(it => {
+      const raw = it.querySelector('title')?.textContent || '';
+      const title = cleanTitle(raw); if (isJunk(title)) return;
+      const link = it.querySelector('link')?.textContent?.trim() || '';
+      const pubDate = it.querySelector('pubDate')?.textContent || '';
+      const desc = it.querySelector('description')?.textContent || '';
+      let ts = 0; try { ts = new Date(pubDate).getTime(); } catch(e) {}
+      if (isNaN(ts) || ts === 0) return;
+      if ((Date.now() - ts) / 86400000 > 30) return;
+      const cleanedDesc = cleanDesc(desc);
+      const topic = detectTopic(title, cleanedDesc);
+      arts.push({ title, link, description: cleanedDesc, source: src.name, source_bn: src.name_bn, cat: src.cat, lang: src.lang, color: src.color, icon: src.icon, timestamp: ts, topic, pubDate });
+    });
+  } catch(e) {}
+  return arts;
+}
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let allArticles = [], currentFiltered = [], currentCat = 'all', currentSrc = 'all', currentTopic = 'all', page = 1;
+const PER = 30;
+
+// ══════════════════════════════════════
+//  FETCH ALL
+// ══════════════════════════════════════
+async function fetchAll() {
+  const bar = document.getElementById('loadingBar');
+  const pw = document.getElementById('progressWrap');
+  const pt = document.getElementById('progressText');
+  bar.style.width = '4%'; pw.classList.remove('hidden');
+
+  let done = 0; const total = SOURCES.length; const errors = []; const results = [];
+  const BATCH = 4;
+  for (let i = 0; i < SOURCES.length; i += BATCH) {
+    const batch = SOURCES.slice(i, i + BATCH);
+    const res = await Promise.allSettled(batch.map(async src => {
+      try {
+        const xml = await fetchWithProxy(src.url);
+        const arts = parseRSS(xml, src);
+        done++; bar.style.width = `${4 + (done/total*92)}%`;
+        pt.textContent = `${done}/${total} · ${src.name} ✓`;
+        return { ok: true, arts };
+      } catch(err) {
+        done++; bar.style.width = `${4 + (done/total*92)}%`;
+        pt.textContent = `${done}/${total} · ${src.name} ✗`;
+        errors.push(src.name); return { ok: false, arts: [] };
+      }
+    }));
+    res.forEach(r => { if (r.status === 'fulfilled') results.push(...r.value.arts); });
+    if (i + BATCH < SOURCES.length) await new Promise(r => setTimeout(r, 300));
+  }
+
+  results.sort((a, b) => b.timestamp - a.timestamp);
+  const seen = new Set();
+  allArticles = results.filter(a => {
+    const k = a.title.substring(0, 50).toLowerCase().replace(/\s+/g, '');
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+
+  bar.style.width = '100%';
+  setTimeout(() => { bar.style.width = '0%'; }, 500);
+  pw.classList.add('hidden');
+
+  document.getElementById('statsText').textContent = `${allArticles.length} stories`;
+  document.getElementById('lastUpdate').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  showErrors(errors);
+  page = 1; buildSrcPills(); updateTopicCounts(); applyFilters();
+}
+
+// ══════════════════════════════════════
+//  SETUP
+// ══════════════════════════════════════
+function saveProxy() {
+  let u = document.getElementById('proxyInput').value.trim();
+  if (!u) { alert('Please paste your proxy URL'); return; }
+  u = u.replace(/\/+$/, ''); if (!u.startsWith('http')) u = 'https://' + u;
+  CUSTOM_PROXY = u; PROXY_MODE = 'custom';
+  localStorage.setItem('bdnews_proxy', u); localStorage.setItem('bdnews_proxy_mode', 'custom');
+  document.getElementById('setupBanner').classList.add('hidden');
+  document.getElementById('statsText').textContent = 'Loading…';
+  fetchAll();
+}
+function usePublicProxies() {
+  PROXY_MODE = 'public'; localStorage.setItem('bdnews_proxy_mode', 'public');
+  document.getElementById('setupBanner').classList.add('hidden'); fetchAll();
+}
+function loadSettings() {
+  const mode = localStorage.getItem('bdnews_proxy_mode');
+  const url = localStorage.getItem('bdnews_proxy');
+  if (mode === 'custom' && url) {
+    CUSTOM_PROXY = url; PROXY_MODE = 'custom';
+    document.getElementById('setupBanner').classList.add('hidden');
+    document.getElementById('proxyInput').value = url; fetchAll();
+  } else if (mode === 'public') {
+    PROXY_MODE = 'public';
+    document.getElementById('setupBanner').classList.add('hidden'); fetchAll();
+  }
+}
+
+// ══════════════════════════════════════
+//  UI
+// ══════════════════════════════════════
+function showErrors(names) {
+  const el = document.getElementById('errorWrap');
+  if (!names.length) { el.innerHTML = ''; return; }
+  if (names.length === SOURCES.length) {
+    el.innerHTML = `<div class="error-card"><span>All sources failed — <a href="#" onclick="document.getElementById('setupBanner').classList.remove('hidden');return false" style="color:#ff8a8a;text-decoration:underline">check proxy</a></span><button class="error-close" onclick="this.parentElement.remove()">✕</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="error-card"><span>${names.length} source${names.length > 1 ? 's' : ''} failed: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` +${names.length - 4} more` : ''}</span><button class="error-close" onclick="this.parentElement.remove()">✕</button></div>`;
+}
+
+function buildSrcPills() {
+  const row = document.getElementById('srcRow');
+  let base = allArticles.filter(a => enabledChannels.has(a.source));
+  if (currentCat !== 'all' && currentCat !== 'random') base = base.filter(a => a.cat === currentCat);
+  const map = new Map();
+  base.forEach(a => {
+    if (!map.has(a.source)) map.set(a.source, { name: a.source, icon: a.icon, color: a.color, count: 0 });
+    map.get(a.source).count++;
+  });
+  const srcs = [...map.values()].sort((a, b) => b.count - a.count);
+
+  row.innerHTML = `
+    <span class="filter-label">Source</span>
+    <button class="pill ${currentSrc === 'all' ? 'active' : ''}" data-src="all">All</button>
+    ${srcs.map(s => `<button class="pill ${currentSrc === s.name ? 'active' : ''}" data-src="${s.name}">${s.icon} ${s.name}</button>`).join('')}`;
+
+  row.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => {
+    currentSrc = b.dataset.src; page = 1;
+    row.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    updateTopicCounts(); applyFilters();
+  }));
+}
+
+function updateTopicCounts() {
+  let base = allArticles.filter(a => enabledChannels.has(a.source));
+  if (currentCat !== 'all' && currentCat !== 'random') base = base.filter(a => a.cat === currentCat);
+  if (currentSrc !== 'all') base = base.filter(a => a.source === currentSrc);
+  // counts available for future use
+}
+
+function applyFilters() {
+  let f = allArticles.filter(a => enabledChannels.has(a.source));
+
+  if (currentCat === 'random') {
+    f = f.filter(a => a.timestamp >= Date.now() - 3 * 86400000);
+    f = shuffle([...f]);
+    document.getElementById('shuffleWrap').classList.remove('hidden');
+  } else {
+    document.getElementById('shuffleWrap').classList.add('hidden');
+    if (currentCat !== 'all') f = f.filter(a => a.cat === currentCat);
+  }
+
+  if (currentSrc !== 'all') f = f.filter(a => a.source === currentSrc);
+  if (currentTopic !== 'all') f = f.filter(a => a.topic === currentTopic);
+
+  const chNote = enabledChannels.size < CHANNELS.length ? ` · ${enabledChannels.size} channels` : '';
+  document.getElementById('filterInfo').textContent =
+    currentCat === 'random' ? `${f.length} discovered stories${chNote}` :
+    `${f.length} stories${currentCat !== 'all' ? ' · ' + currentCat : ''}${currentSrc !== 'all' ? ' · ' + currentSrc : ''}${currentTopic !== 'all' ? ' · ' + (TOPICS[currentTopic]?.label || currentTopic) : ''}${chNote}`;
+
+  currentFiltered = f;
+  renderFeed(f);
+}
+
+function renderFeed(arts) {
+  const feed = document.getElementById('feed');
+  const vis = arts.slice(0, page * PER);
+
+  if (!vis.length) {
+    feed.innerHTML = `<div class="empty-state"><div class="empty-icon">◌</div><div class="empty-title">No stories found</div><div class="empty-sub">Try adjusting your filters</div></div>`;
+    document.getElementById('loadMore').classList.add('hidden'); return;
+  }
+
+  let html = '', lastLabel = '';
+  vis.forEach((a, i) => {
+    if (currentCat !== 'random') {
+      const lbl = dateLabel(a.timestamp);
+      if (lbl !== lastLabel) {
+        html += `<div class="section-head"><div class="section-head-line"></div><div class="section-head-text">${lbl}</div><div class="section-head-line"></div></div>`;
+        lastLabel = lbl;
+      }
+    } else if (i === 0) {
+      html += `<div class="section-head"><div class="section-head-line"></div><div class="section-head-text">Discover · Last 3 days</div><div class="section-head-line"></div></div>`;
+    }
+
+    const tl = topicLabel(a.topic);
+    const isBn = a.lang === 'bn';
+    const featured = i === 0 && currentCat !== 'random';
+
+    html += `<div class="card${featured ? ' featured' : ''}">
+      <a class="card-link" href="${a.link}" target="_blank" rel="noopener noreferrer">
+        <div class="card-meta">
+          <span class="source-chip">
+            <span class="source-dot" style="background:${a.color}"></span>
+            ${a.source}
+          </span>
+          <span class="topic-chip">${tl.icon} ${tl.label}</span>
+          <span class="card-time">${timeAgo(a.timestamp)}</span>
+        </div>
+        <div class="card-title${isBn ? ' bn' : ''}">${a.title}</div>
+        ${a.description ? `<div class="card-desc${isBn ? ' bn' : ''}">${a.description}</div>` : ''}
+        <div class="card-footer">
+          <span class="card-arrow">Read more →</span>
+        </div>
+      </a>
+    </div>`;
+  });
+
+  feed.innerHTML = html;
+  const lm = document.getElementById('loadMore');
+  if (vis.length < arts.length) {
+    lm.classList.remove('hidden');
+    document.getElementById('loadMoreBtn').onclick = () => { page++; renderFeed(arts); };
+  } else lm.classList.add('hidden');
+}
+
+// ══════════════════════════════════════
+//  CHANNEL MODAL
+// ══════════════════════════════════════
+function openModal() {
+  tempEnabled = new Set(enabledChannels);
+  renderChModal('');
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('chSearch').value = '';
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleOverlay(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+function renderChModal(q) {
+  const body = document.getElementById('modalBody');
+  const term = q.toLowerCase();
+  const catOrder = ['bangladesh', 'international', 'tech', 'sports'];
+  const catNames = { bangladesh: 'Bangladesh', international: 'International', tech: 'Tech', sports: 'Sports' };
+  let html = '';
+  for (const cat of catOrder) {
+    const chs = CHANNELS.filter(c => c.cat === cat && (!term || c.name.toLowerCase().includes(term) || c.name_bn.includes(term)));
+    if (!chs.length) continue;
+    html += `<div class="ch-group-label">${catNames[cat]}</div><div class="ch-grid">`;
+    for (const ch of chs) {
+      const on = tempEnabled.has(ch.name);
+      html += `<div class="ch-item${on ? ' on' : ''}" data-name="${ch.name}" onclick="toggleCh(this,'${ch.name}')">
+        <span class="ch-icon">${ch.icon}</span>
+        <div class="ch-info"><div class="ch-name">${ch.name}</div><div class="ch-name-bn">${ch.name_bn}</div></div>
+        <div class="ch-check"></div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  if (!html) html = `<div class="empty-state" style="padding:30px 0"><div class="empty-icon">◌</div><div class="empty-sub">No channels match</div></div>`;
+  body.innerHTML = html;
+  updateModalFoot();
+}
+
+function toggleCh(el, name) {
+  if (tempEnabled.has(name)) {
+    if (tempEnabled.size <= 1) return;
+    tempEnabled.delete(name); el.classList.remove('on');
+  } else { tempEnabled.add(name); el.classList.add('on'); }
+  updateModalFoot();
+}
+
+function updateModalFoot() {
+  const tot = CHANNELS.length, sel = tempEnabled.size;
+  document.getElementById('modalFootInfo').innerHTML =
+    sel === tot ? `<strong>All ${tot}</strong> channels` : `<strong>${sel}</strong> of ${tot} channels`;
+}
+
+function chSelectAll() { CHANNELS.forEach(c => tempEnabled.add(c.name)); renderChModal(document.getElementById('chSearch').value); }
+function chNone() { tempEnabled.clear(); tempEnabled.add(CHANNELS[0].name); renderChModal(document.getElementById('chSearch').value); }
+function chByCategory(cat) { tempEnabled.clear(); CHANNELS.filter(c => c.cat === cat).forEach(c => tempEnabled.add(c.name)); if (!tempEnabled.size) tempEnabled.add(CHANNELS[0].name); renderChModal(document.getElementById('chSearch').value); }
+function chByLang(lang) { tempEnabled.clear(); CHANNELS.filter(c => c.lang === lang).forEach(c => tempEnabled.add(c.name)); if (!tempEnabled.size) tempEnabled.add(CHANNELS[0].name); renderChModal(document.getElementById('chSearch').value); }
+
+function applyChannels() {
+  enabledChannels = new Set(tempEnabled);
+  closeModal(); updateChannelBtn();
+  currentSrc = 'all'; page = 1; buildSrcPills(); updateTopicCounts(); applyFilters();
+}
+
+function updateChannelBtn() {
+  const tot = CHANNELS.length, sel = enabledChannels.size;
+  const badge = document.getElementById('channelBadge');
+  const btn = document.getElementById('filterChannelsBtn');
+  badge.textContent = sel === tot ? 'All' : `${sel}/${tot}`;
+  btn.classList.toggle('active-filter', sel < tot);
+}
+
+// ══════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════
+function timeAgo(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'Just now'; if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60); if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24); if (d === 1) return 'Yesterday';
+  if (d < 7) return `${d}d ago`;
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function dateLabel(ts) {
+  const now = new Date(), d = new Date(ts);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const art = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.floor((today - art) / 86400000);
+  if (diff === 0) return 'Today'; if (diff === 1) return 'Yesterday';
+  if (diff < 7) return `${diff} days ago`;
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function reshuffleRandom() { page = 1; applyFilters(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ══════════════════════════════════════
+//  EVENTS
+// ══════════════════════════════════════
+document.getElementById('navRow').addEventListener('click', e => {
+  const b = e.target.closest('.nav-btn'); if (!b) return;
+  currentCat = b.dataset.cat; currentSrc = 'all'; currentTopic = 'all'; page = 1;
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  document.querySelectorAll('.topic-pill').forEach(x => x.classList.remove('active'));
+  document.querySelector('.topic-pill[data-topic="all"]').classList.add('active');
+  buildSrcPills(); applyFilters();
+});
+
+document.getElementById('topicRow').addEventListener('click', e => {
+  const b = e.target.closest('.topic-pill'); if (!b) return;
+  currentTopic = b.dataset.topic; page = 1;
+  document.querySelectorAll('.topic-pill').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  applyFilters();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('show', window.scrollY > 400);
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500 && page * PER < currentFiltered.length) {
+    page++; renderFeed(currentFiltered);
+  }
+});
+scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+loadSettings();
+setInterval(() => { if (PROXY_MODE !== 'none') fetchAll(); }, 5 * 60 * 1000);
+</script>
+</body>
+</html>
